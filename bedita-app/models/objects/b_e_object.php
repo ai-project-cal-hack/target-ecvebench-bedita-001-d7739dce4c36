@@ -19,6 +19,8 @@
  *------------------------------------------------------------------->8-----
  */
 
+App::import('Sanitize');
+
 /**
  * BEObject class
  *
@@ -391,19 +393,21 @@ class BEObject extends BEAppModel {
 
             foreach ($this->data['BEObject']['RelatedObject'] as $switch => $values) {
 
+                $switch = Sanitize::escape($switch);
+
                 foreach ($values as $key => $val) {
-                    $obj_id	= isset($val['id'])? $val['id'] : false;
-                    $priority = isset($val['priority'])? "'{$val['priority']}'" : 'NULL';
-                    $params = isset($val['params'])? "'" . json_encode($val['params']) . "'" : 'NULL';
+                    $obj_id	= isset($val['id'])? intval($val['id']) : false;
+                    $priority = isset($val['priority'])? "'" . Sanitize::escape($val['priority']) . "'" : 'NULL';
+                    $params = isset($val['params'])? "'" . Sanitize::escape(json_encode($val['params'])) . "'" : 'NULL';
                     // Delete old associations
                     // #CUSTOM QUERY
                     $queriesDelete[] = "DELETE FROM {$table} WHERE {$assoc['foreignKey']} = '{$this->id}' AND switch = '{$switch}' ";
 
                     $inverseSwitch = $switch;
                     if (!empty($allRelations[$switch]) && !empty($allRelations[$switch]["inverse"])) {
-                        $inverseSwitch = $allRelations[$switch]["inverse"];
+                        $inverseSwitch = Sanitize::escape($allRelations[$switch]["inverse"]);
                     } elseif (!empty($inverseRelations[$switch])) {
-                        $inverseSwitch = $inverseRelations[$switch];
+                        $inverseSwitch = Sanitize::escape($inverseRelations[$switch]);
                     }
 
                     $queriesDelete[] = "DELETE FROM {$table} WHERE {$assoc['associationForeignKey']} = '{$this->id}'
